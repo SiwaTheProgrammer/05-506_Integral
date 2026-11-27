@@ -5,21 +5,29 @@ import ru.gr05506.application.CalculationService;
 import ru.gr05506.application.CalculationsChangeListener;
 import ru.gr05506.application.commands.CommandHistory;
 import ru.gr05506.application.commands.DeleteCommand;
+import ru.gr05506.application.reports.CalculationReportGenerator;
 import ru.gr05506.domain.Calculation;
+
+import java.util.List;
 
 public class CalculationListPresenter implements CalculationsChangeListener {
     private final CalculatorView view;
     private final CalculationService service;
     private final CommandHistory history;
+    private CalculationReportGenerator shortReport = null;
+    private CalculationReportGenerator detailedReport = null;
 
     public CalculationListPresenter(
             CalculatorView view,
             CalculationService service,
-            CommandHistory history
+            CommandHistory history,
+            List<CalculationReportGenerator> reportGens
     ) {
         this.view = view;
         this.service = service;
         this.history = history;
+        if (!reportGens.isEmpty()) shortReport = reportGens.get(0);
+        if (reportGens.size() > 1) detailedReport = reportGens.get(1);
     }
 
     public void start() {
@@ -48,5 +56,19 @@ public class CalculationListPresenter implements CalculationsChangeListener {
     @Override
     public void calculationsChanged() {
         refresh();
+    }
+
+    public void showShortReport(){
+        showReport(shortReport);
+    }
+
+    public void showDetailedReport(){
+        showReport(detailedReport);
+    }
+
+    private void showReport(CalculationReportGenerator generator){
+        var tasks = service.getAll();
+        var report = generator.generate(tasks);
+        view.showReport(report);
     }
 }

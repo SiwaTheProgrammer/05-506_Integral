@@ -3,6 +3,7 @@ package ru.gr05506.ui;
 
 import ru.gr05506.application.CalculationService;
 import ru.gr05506.application.commands.CommandHistory;
+import ru.gr05506.application.reports.CalculationReportGenerator;
 import ru.gr05506.domain.Calculation;
 import ru.gr05506.domain.ListOfMethods;
 import ru.gr05506.domain.RealisationMethod;
@@ -25,15 +26,18 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
     private final JButton undoButton = new JButton("Отменить");
     private final DefaultListModel<Calculation> listModel = new DefaultListModel<>();
     private final JList<Calculation> calculationList = new JList<>(listModel);
+    private final JButton shortReportButton = new JButton("Краткий отчёт");
+    private final JButton detailedReportButton = new JButton("Подробный отчёт");
+
 
     private final CalculationFormPresenter formPresenter;
     private final CalculationListPresenter listPresenter;
 
     public CalculatorWindow(CalculationService service,
-                            CommandHistory history
+                            CommandHistory history, List<CalculationReportGenerator> reportGens
                             ) {
         this.formPresenter = new CalculationFormPresenter(this, service, history);
-        this.listPresenter = new CalculationListPresenter(this, service, history);
+        this.listPresenter = new CalculationListPresenter(this, service, history, reportGens);
 
         setTitle("Определённый интеграл");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -56,16 +60,25 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
         form.add(new JLabel("Метод:"));
         form.add(methodBox);
 
-        JPanel buttons = new JPanel(new FlowLayout());
-        buttons.add(calculateButton);
-        buttons.add(deleteButton);
-        buttons.add(undoButton);
+        JPanel calcButtons = new JPanel(new FlowLayout());
+        calcButtons.add(calculateButton);
+        calcButtons.add(deleteButton);
+        calcButtons.add(undoButton);
+
+        JPanel reportButtons = new JPanel(new FlowLayout());
+        reportButtons.add(shortReportButton);
+        reportButtons.add(detailedReportButton);
+
+        JPanel controls = new JPanel(new GridLayout(2, 1));
+        controls.add(calcButtons);
+        controls.add(reportButtons);
 
         JPanel top = new JPanel(new BorderLayout(5, 5));
         top.add(form, BorderLayout.CENTER);
-        top.add(buttons, BorderLayout.SOUTH);
-
+        top.add(controls, BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
+
+
         add(new JScrollPane(calculationList), BorderLayout.CENTER);
 
         calculationList.setCellRenderer(new DefaultListCellRenderer() {
@@ -91,6 +104,8 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
             formPresenter.undoLast();
             updateButtonStates();
         });
+        shortReportButton.addActionListener(_ -> listPresenter.showShortReport());
+        detailedReportButton.addActionListener(_ -> listPresenter.showDetailedReport());
 
         calculateButton.setEnabled(false);
         deleteButton.setEnabled(false);
@@ -164,5 +179,17 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
     @Override
     public void showError(String message) {
         JOptionPane.showMessageDialog(this, message);
+    }
+
+    @Override
+    public void showReport(String report) {
+        JTextArea textArea = new JTextArea(report, 15, 45);
+        textArea.setEditable(false);
+        JOptionPane.showMessageDialog(
+                this,
+                new JScrollPane(textArea),
+                "Отчет о вычислениях",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 }
