@@ -4,6 +4,7 @@ import ru.gr05506.domain.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
 
 public class CalculationService {
@@ -25,7 +26,21 @@ public class CalculationService {
 
         double result = Integrator.integrate(f, lower, upper, intervals, timedMethod);
         long elapsed = timedCalculation.getElapsed();
-        Calculation calculation = new Calculation(formula, lower, upper, intervals, method, result, elapsed);
+        Calculation calculation = new Calculation(formula,null, null,  lower, upper, intervals, method, result, elapsed);
+        repository.save(calculation);
+        notifyListeners();
+        return calculation;
+    }
+
+    public Calculation calculate(String formula, String variable, Map<String, Double> params, double lower, double upper,
+                                 int intervals, RealisationMethod method) {
+        DoubleUnaryOperator f = parser.parse(formula,variable,params);
+        var timedCalculation = new TimedCalculationMethod(method.calculationMethod());
+        var timedMethod = new RealisationMethod(method.name(), timedCalculation);
+
+        double result = Integrator.integrate(f, lower, upper, intervals, timedMethod);
+        long elapsed = timedCalculation.getElapsed();
+        Calculation calculation = new Calculation(formula, variable, params, lower, upper, intervals, method, result, elapsed);
         repository.save(calculation);
         notifyListeners();
         return calculation;

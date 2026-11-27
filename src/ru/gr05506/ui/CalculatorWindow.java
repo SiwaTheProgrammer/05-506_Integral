@@ -20,6 +20,12 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
     private final JTextField upperField = new JTextField(10);
     private final JTextField intervalsField = new JTextField("100", 10);
     private final JComboBox<RealisationMethod> methodBox = new JComboBox<>(ListOfMethods.standard().toArray(new RealisationMethod[0]));
+    private final JTextField variableField = new JTextField(3);
+    private final JButton paramsButton = new JButton("Задать параметры");
+
+    private String params = null;
+
+
     private final JButton calculateButton = new JButton("Вычислить");
     private final JButton deleteButton = new JButton("Удалить");
     private final JButton undoButton = new JButton("Отменить");
@@ -44,9 +50,12 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
     }
 
     private void buildLayout() {
-        JPanel form = new JPanel(new GridLayout(5, 2, 5, 5));
+
+        JPanel form = new JPanel(new GridLayout(6, 2, 5, 5));
         form.add(new JLabel("Формула f(x):"));
         form.add(formulaField);
+        form.add(new JLabel("Переменная:"));
+        form.add(variableField);
         form.add(new JLabel("Нижний предел a:"));
         form.add(lowerField);
         form.add(new JLabel("Верхний предел b:"));
@@ -60,6 +69,7 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
         buttons.add(calculateButton);
         buttons.add(deleteButton);
         buttons.add(undoButton);
+        buttons.add(paramsButton);
 
         JPanel top = new JPanel(new BorderLayout(5, 5));
         top.add(form, BorderLayout.CENTER);
@@ -91,10 +101,32 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
             formPresenter.undoLast();
             updateButtonStates();
         });
+        paramsButton.addActionListener(_ -> {
+            JTextArea textArea = new JTextArea(params, 15, 45);
+            textArea.setLineWrap(true);
+            textArea.setWrapStyleWord(true);
+
+            JScrollPane scroll = new JScrollPane(textArea);
+
+            int option = JOptionPane.showConfirmDialog(
+                    null,
+                    scroll,
+                    "Параметры (имя - значение, по одному на строку)",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (option == JOptionPane.OK_OPTION) {
+                params = textArea.getText();
+            }
+
+        });
 
         calculateButton.setEnabled(false);
         deleteButton.setEnabled(false);
         undoButton.setEnabled(false);
+
+        variableField.setText("x");
 
         formulaField.addKeyListener(new KeyAdapter() {
             @Override
@@ -126,7 +158,7 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
 
     // Строка списка: параметры решения и ответ
     private String describe(Calculation c) {
-        return "f(x) = " + c.getFormula()
+        return "f(" + c.getVariable() + ") = " + c.getFormula()
                 + " | [" + String.format("%.4f", c.getLower())
                 + "; " + String.format("%.4f", c.getUpper()) + "]"
                 + " | " + c.getMethod()
@@ -142,6 +174,8 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
     }
 
     @Override public String getFormula()            { return formulaField.getText(); }
+    @Override public String getVariable()           { return variableField.getText(); }
+    @Override public String getParams()             { return params; }
     @Override public String getLowerText()          { return lowerField.getText(); }
     @Override public String getUpperText()          { return upperField.getText(); }
     @Override public String getIntervalsText()      { return intervalsField.getText(); }

@@ -3,8 +3,14 @@ package ru.gr05506.ui;
 
 import ru.gr05506.application.commands.CalculateCommand;
 import ru.gr05506.application.CalculationService;
+import ru.gr05506.application.commands.CalculateWithVPCommand;
 import ru.gr05506.application.commands.Command;
 import ru.gr05506.application.commands.CommandHistory;
+import ru.gr05506.domain.FormulaParser;
+import ru.gr05506.domain.ParamsParser;
+
+import java.util.Map;
+import java.util.Objects;
 
 public class CalculationFormPresenter {
     private final CalculatorView view;
@@ -79,6 +85,12 @@ public class CalculationFormPresenter {
         double lower = parseNumber(view.getLowerText(), "Нижний предел");
         double upper = parseNumber(view.getUpperText(), "Верхний предел");
         int intervals = parseInteger(view.getIntervalsText(), "Число отрезков");
+
+        Map<String, Double> params = ParamsParser.parseParams(view.getParams());
+
+        if (params.size() > 2 || !view.getVariable().isBlank())
+            return new CalculateWithVPCommand(service,formula, view.getVariable(),params, lower,upper, intervals, view.getMethod());
+
         return new CalculateCommand(service, formula, lower, upper, intervals, view.getMethod());
     }
 }
