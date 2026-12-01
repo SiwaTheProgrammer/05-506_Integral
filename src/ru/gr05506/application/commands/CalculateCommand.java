@@ -2,11 +2,12 @@ package ru.gr05506.application.commands;
 
 import ru.gr05506.application.CalculationService;
 import ru.gr05506.domain.Calculation;
+import ru.gr05506.domain.FunctionDefinition;
 import ru.gr05506.domain.RealisationMethod;
 
 public class CalculateCommand implements Command{
     private final CalculationService service;
-    private final String formula;
+    private final FunctionDefinition definition;
     private final double lower;
     private final double upper;
     private final int intervals;
@@ -15,14 +16,14 @@ public class CalculateCommand implements Command{
 
     public CalculateCommand(
             CalculationService service,
-            String formula,
+            FunctionDefinition definition,
             double lower,
             double upper,
             int intervals,
             RealisationMethod method
     ) {
         this.service = service;
-        this.formula = formula;
+        this.definition = definition;
         this.lower = lower;
         this.upper = upper;
         this.intervals = intervals;
@@ -31,7 +32,7 @@ public class CalculateCommand implements Command{
 
     @Override
     public void execute() {
-        calculation = service.calculate(formula, lower, upper, intervals, method);
+        calculation = service.calculate(definition, lower, upper, intervals, method);
     }
 
     @Override
@@ -42,7 +43,7 @@ public class CalculateCommand implements Command{
     @Override
     public boolean canExecute() {
         boolean result = isInBounds(lower) && isInBounds(upper) && isInBounds(intervals);
-        result &= !(formula.isBlank() || method == null);
+        result &= !(definition.getFormula().isBlank() || method == null);
         return result;
     }
 

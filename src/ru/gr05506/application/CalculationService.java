@@ -18,29 +18,15 @@ public class CalculationService {
     }
 
     // Разбирает формулу, вычисляет интеграл и сохраняет расчёт
-    public Calculation calculate(String formula, double lower, double upper,
+    public Calculation calculate(FunctionDefinition definition, double lower, double upper,
                                  int intervals, RealisationMethod method) {
-        DoubleUnaryOperator f = parser.parse(formula);
+        DoubleUnaryOperator f = parser.parse(definition);
         var timedCalculation = new TimedCalculationMethod(method.calculationMethod());
         var timedMethod = new RealisationMethod(method.name(), timedCalculation);
 
         double result = Integrator.integrate(f, lower, upper, intervals, timedMethod);
         long elapsed = timedCalculation.getElapsed();
-        Calculation calculation = new Calculation(formula,null, null,  lower, upper, intervals, method, result, elapsed);
-        repository.save(calculation);
-        notifyListeners();
-        return calculation;
-    }
-
-    public Calculation calculate(String formula, String variable, Map<String, Double> params, double lower, double upper,
-                                 int intervals, RealisationMethod method) {
-        DoubleUnaryOperator f = parser.parse(formula,variable,params);
-        var timedCalculation = new TimedCalculationMethod(method.calculationMethod());
-        var timedMethod = new RealisationMethod(method.name(), timedCalculation);
-
-        double result = Integrator.integrate(f, lower, upper, intervals, timedMethod);
-        long elapsed = timedCalculation.getElapsed();
-        Calculation calculation = new Calculation(formula, variable, params, lower, upper, intervals, method, result, elapsed);
+        Calculation calculation = new Calculation(definition.getFormula(),definition.getVariable(), definition.getParameters(),  lower, upper, intervals, method, result, elapsed);
         repository.save(calculation);
         notifyListeners();
         return calculation;

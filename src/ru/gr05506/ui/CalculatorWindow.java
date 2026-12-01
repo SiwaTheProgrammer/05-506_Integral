@@ -111,7 +111,7 @@ public class CalculatorWindow extends JFrame implements CalculatorView {
             int option = JOptionPane.showConfirmDialog(
                     null,
                     scroll,
-                    "Параметры (имя - значение, по одному на строку)",
+                    "Параметры (имя = значение, по одному на строку)",
                     JOptionPane.OK_CANCEL_OPTION,
                     JOptionPane.PLAIN_MESSAGE
             );

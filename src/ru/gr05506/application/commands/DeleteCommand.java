@@ -29,4 +29,6 @@ public class DeleteCommand implements Command{
     public boolean canExecute() {
         return calculation != null;
     }
+
+
 }

@@ -17,16 +17,4 @@ public interface FormulaParser {
                 .build();
         return parse(definition);
     }
-
-    default DoubleUnaryOperator parse(String formula, String variable, Map<String, Double> params){
-        FunctionDefinition.Builder db = FunctionDefinition
-                .builder(formula)
-                .variable(variable);
-        List<Map.Entry<String, Double>> tuples = new ArrayList<>(params.entrySet());
-
-        for (Map.Entry<String, Double> tuple : tuples) {
-            db.parameter(tuple.getKey(),tuple.getValue());
-        }
-        return parse(db.build());
-    }
 }

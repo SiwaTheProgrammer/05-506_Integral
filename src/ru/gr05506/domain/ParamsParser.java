@@ -18,7 +18,7 @@ public class ParamsParser {
             }
 
             // Имя и значение разделены пробелами/табами
-            String[] parts = line.split("\\s+");
+            String[] parts = line.split(" = ");
             if (parts.length != 2) {
                 throw new IllegalArgumentException(
                         "Строка " + (i + 1) + ": ожидается ровно два слова (имя значение), получено: \"" + line + "\"");
